@@ -1,0 +1,45 @@
+{
+  "machine": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "vcpus": 4,
+    "memory_gb": 15.7,
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "6.18.44-fc-v3140",
+    "virtualization": "KVM (クラウド上の仮想マシン)"
+  },
+  "runtimes": {
+    "Node.js": "v22.24.0",
+    "Bun": "1.4.5",
+    "Python": "Python 3.13.18",
+    "Go": "go version go1.27.5 linux/amd64",
+    "Rust": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "Java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "PHP": "PHP 8.3.6 (fpm-fcgi) (built: Dec 17 2026 16:03:43)",
+    "Ruby": "ruby 3.3.6 (2024-11-05 revision 75015d4c1f) [x86_64-linux]"
+  },
+  "frameworks": {
+    "axum": "0.8.9",
+    "Actix Web": "4.24.2",
+    "Gin": "v1.12.0",
+    "Spring Boot": "4.2.1",
+    "Hono": "5.0.4",
+    "Fastify": "5.12.10",
+    "Express": "5.3.0",
+    "FastAPI": "0.168.4",
+    "Uvicorn": "0.58.0",
+    "Flask": "3.1.3",
+    "Gunicorn": "27.0.1",
+    "Laravel": "Laravel Framework 13.48.0",
+    "Puma": "8.2.0",
+    "Rails": "8.1.4.1"
+  },
+  "services": {
+    "PostgreSQL": "psql (PostgreSQL) 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+    "Redis": "Redis server v=7.0.15 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=9d5b9ad0902a17d6",
+    "nginx": "nginx version: nginx/1.24.0 (Ubuntu)"
+  },
+  "load_tools": {
+    "wrk": "wrk debian/4.1.0-4build2 [epoll] Copyright (C) 2012 Will Glozer",
+    "vegeta": "Version: "
+  }
+}

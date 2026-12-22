@@ -1,0 +1,1 @@
+{ "name": "bench-bun", "private": true, "type": "module", "dependencies": { "hono": "5.0.4" } }

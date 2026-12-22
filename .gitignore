@@ -1,0 +1,11 @@
+node_modules/
+.venv/
+__pycache__/
+servers/go/bin/
+servers/rust/target/
+servers/java-*/target/
+servers/ruby-*/vendor/
+servers/ruby-*/.bundle/
+servers/ruby-rails/log/
+servers/ruby-rails/tmp/
+servers/ruby-rails/storage/
