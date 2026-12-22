@@ -18,6 +18,11 @@ plt.rcParams.update({"font.family": ["DejaVu Sans", "IPAPGothic"], "font.size": 
                      "ytick.color": INK, "axes.edgecolor": GRID, "savefig.dpi": 160, "figure.facecolor": "white"})
 
 
+def mb(v):
+    """四捨五入 (Python の書式指定は 32.5 を 32 にするため、結果ページの表示とそろえる)"""
+    return f"{int(v + 0.5)}"
+
+
 def read(name):
     rows = list(csv.DictReader(open(ROOT / "results" / name)))
     for r in rows:
@@ -117,7 +122,7 @@ def chart_memory(rows):
         ax.plot([a, b], [i, i], color="#c9c9c9", lw=2, zorder=1)
         ax.scatter(a, i, s=48, facecolor="white", edgecolor="#257de0", lw=1.8, zorder=2)
         ax.scatter(b, i, s=48, color="#257de0", zorder=3)
-        ax.annotate(f"{b:.0f}", (max(a, b), i), xytext=(9, 0), textcoords="offset points", va="center", fontsize=9)
+        ax.annotate(mb(b), (max(a, b), i), xytext=(9, 0), textcoords="offset points", va="center", fontsize=9)
     ax.set_yticks(range(len(rows)), [r["label"] for r in rows])
     ax.set_xlim(0, hi * 1.1)
     ax.grid(axis="x", color=GRID, lw=0.8)
@@ -167,10 +172,21 @@ def markdown(tp, lat, su, cold):
                   [(r["label"], f"{r['p50_ms']:.2f}", f"{r['p95_ms']:.2f}", f"{r['p99_ms']:.2f}", f"{r['p99_min_ms']:.2f}〜{r['p99_max_ms']:.2f}", f"{r['server_cpu_util_pct']:.0f}%") for r in sorted(lat, key=lambda r: r["p99_ms"])]), ""]
     out += ["## 起動時間とメモリ", "", "![起動時間](charts/startup.png)", "", "![メモリ使用量](charts/memory.png)", "",
             table(["実装", "起動時間 ms", "最小〜最大", "起動直後 MB", "負荷後 MB"],
-                  [(r["label"], f"{r['startup_ms_median']:,.0f}", f"{r['startup_ms_min']:,.0f}〜{r['startup_ms_max']:,.0f}", f"{r['idle_mb']:.0f}", f"{r['loaded_mb']:.0f}") for r in sorted(su, key=lambda r: r["startup_ms_median"])]), ""]
+                  [(r["label"], f"{r['startup_ms_median']:,.0f}", f"{r['startup_ms_min']:,.0f}〜{r['startup_ms_max']:,.0f}", mb(r["idle_mb"]), mb(r["loaded_mb"])) for r in sorted(su, key=lambda r: r["startup_ms_median"])]), ""]
     if cold:
         out += ["## 起動直後の立ち上がり", "", "![起動直後の立ち上がり](charts/coldstart.png)", "", "1回だけの測定です。数値は [`results/coldstart.csv`](../results/coldstart.csv) にあります。", ""]
     (ROOT / "docs/02_測定結果.md").write_text("\n".join(out))
+
+
+def readme(tp, lat, su):
+    """README.md の一覧表だけを差し替える。文章は手書き"""
+    by = lambda ep: {r["impl"]: r for r in tp if r["endpoint"] == ep}
+    j, d, l, s = by("json"), by("db"), {r["impl"]: r for r in lat}, {r["impl"]: r for r in su}
+    rows = [(d[k]["label"], f"{j[k]['rps_median']:,.0f}", f"{d[k]['rps_median']:,.0f}", f"{l[k]['p99_ms']:.1f}", f"{s[k]['startup_ms_median']:,.0f}", mb(s[k]['loaded_mb']))
+            for k in sorted(d, key=lambda k: -d[k]["rps_median"])]
+    p, a, b = ROOT / "README.md", "<!-- 一覧表ここから -->", "<!-- 一覧表ここまで -->"
+    t = p.read_text()
+    p.write_text(t[:t.index(a) + len(a)] + "\n\n" + table(["実装", "小さなJSON 件/秒", "DB読み取り 件/秒", "応答時間 p99 ms", "起動 ms", "メモリ MB"], rows) + "\n\n" + t[t.index(b):])
 
 
 def site(tp, lat, su, cold):
@@ -200,5 +216,6 @@ if __name__ == "__main__":
     chart_memory(su)
     chart_coldstart(cold)
     markdown(tp, lat, su, cold)
+    readme(tp, lat, su)
     site(tp, lat, su, cold)
-    print("docs/charts、docs/02_測定結果.md、site/index.html を更新しました")
+    print("docs/charts、docs/02_測定結果.md、README.md の表、site/index.html を更新しました")

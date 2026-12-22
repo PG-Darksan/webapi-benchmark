@@ -1,0 +1,106 @@
+impl,label,elapsed_s,rps,pct_of_steady
+ruby-rails,Ruby / Rails (API),2,2557,72.8
+ruby-rails,Ruby / Rails (API),4,3437,97.8
+ruby-rails,Ruby / Rails (API),6,2842,80.9
+ruby-rails,Ruby / Rails (API),8,3323,94.6
+ruby-rails,Ruby / Rails (API),10,3490,99.3
+ruby-rails,Ruby / Rails (API),12,3274,93.2
+ruby-rails,Ruby / Rails (API),14,2845,81.0
+ruby-rails,Ruby / Rails (API),16,1932,55.0
+ruby-rails,Ruby / Rails (API),18,2515,71.6
+ruby-rails,Ruby / Rails (API),20,2515,71.6
+ruby-rails,Ruby / Rails (API),22,2104,59.9
+ruby-rails,Ruby / Rails (API),24,2182,62.1
+ruby-rails,Ruby / Rails (API),26,2791,79.5
+ruby-rails,Ruby / Rails (API),28,2064,58.8
+ruby-rails,Ruby / Rails (API),30,3184,90.6
+go-gin,Go / Gin,2,43979,90.6
+go-gin,Go / Gin,4,44556,91.8
+go-gin,Go / Gin,6,45487,93.7
+go-gin,Go / Gin,8,50668,104.4
+go-gin,Go / Gin,10,53727,110.7
+go-gin,Go / Gin,12,46856,96.5
+go-gin,Go / Gin,14,41879,86.2
+go-gin,Go / Gin,16,43114,88.8
+go-gin,Go / Gin,18,49509,102.0
+go-gin,Go / Gin,20,43371,89.3
+go-gin,Go / Gin,22,38644,79.6
+go-gin,Go / Gin,24,40733,83.9
+go-gin,Go / Gin,26,46934,96.7
+go-gin,Go / Gin,28,48119,99.1
+go-gin,Go / Gin,30,44706,92.1
+node-express,Node.js / Express,2,7282,68.9
+node-express,Node.js / Express,4,7168,67.8
+node-express,Node.js / Express,6,7546,71.4
+node-express,Node.js / Express,8,8795,83.2
+node-express,Node.js / Express,10,9459,89.5
+node-express,Node.js / Express,12,9853,93.3
+node-express,Node.js / Express,14,10329,97.8
+node-express,Node.js / Express,16,10462,99.0
+node-express,Node.js / Express,18,10007,94.7
+node-express,Node.js / Express,20,10209,96.6
+node-express,Node.js / Express,22,10306,97.6
+node-express,Node.js / Express,24,10781,102.0
+node-express,Node.js / Express,26,9318,88.2
+node-express,Node.js / Express,28,11567,109.5
+node-express,Node.js / Express,30,10341,97.9
+java-httpserver,Java / JDK HttpServer,2,6127,27.7
+java-httpserver,Java / JDK HttpServer,4,11989,54.3
+java-httpserver,Java / JDK HttpServer,6,16710,75.7
+java-httpserver,Java / JDK HttpServer,8,26583,120.4
+java-httpserver,Java / JDK HttpServer,10,22209,100.6
+java-httpserver,Java / JDK HttpServer,12,23279,105.4
+java-httpserver,Java / JDK HttpServer,14,24858,112.6
+java-httpserver,Java / JDK HttpServer,16,24807,112.3
+java-httpserver,Java / JDK HttpServer,18,22649,102.6
+java-httpserver,Java / JDK HttpServer,20,25979,117.6
+java-httpserver,Java / JDK HttpServer,22,20625,93.4
+java-httpserver,Java / JDK HttpServer,24,22737,103.0
+java-httpserver,Java / JDK HttpServer,26,23602,106.9
+java-httpserver,Java / JDK HttpServer,28,22540,102.1
+java-httpserver,Java / JDK HttpServer,30,23352,105.7
+java-httpserver,Java / JDK HttpServer,32,22372,101.3
+java-httpserver,Java / JDK HttpServer,34,23364,105.8
+java-httpserver,Java / JDK HttpServer,36,23703,107.3
+java-httpserver,Java / JDK HttpServer,38,24372,110.4
+java-httpserver,Java / JDK HttpServer,40,25175,114.0
+java-httpserver,Java / JDK HttpServer,42,20442,92.6
+java-httpserver,Java / JDK HttpServer,44,20943,94.8
+java-httpserver,Java / JDK HttpServer,46,23036,104.3
+java-httpserver,Java / JDK HttpServer,48,21067,95.4
+java-httpserver,Java / JDK HttpServer,50,24694,111.8
+java-httpserver,Java / JDK HttpServer,52,24281,109.9
+java-httpserver,Java / JDK HttpServer,54,19808,89.7
+java-httpserver,Java / JDK HttpServer,56,24365,110.3
+java-httpserver,Java / JDK HttpServer,58,20890,94.6
+java-httpserver,Java / JDK HttpServer,60,22193,100.5
+java-spring,Java / Spring Boot,2,1045,3.1
+java-spring,Java / Spring Boot,4,1141,3.4
+java-spring,Java / Spring Boot,6,998,3.0
+java-spring,Java / Spring Boot,8,1770,5.3
+java-spring,Java / Spring Boot,10,3316,10.0
+java-spring,Java / Spring Boot,12,6002,18.0
+java-spring,Java / Spring Boot,14,6174,18.6
+java-spring,Java / Spring Boot,16,6845,20.6
+java-spring,Java / Spring Boot,18,6881,20.7
+java-spring,Java / Spring Boot,20,5917,17.8
+java-spring,Java / Spring Boot,22,7053,21.2
+java-spring,Java / Spring Boot,24,6871,20.6
+java-spring,Java / Spring Boot,26,6155,18.5
+java-spring,Java / Spring Boot,28,8175,24.6
+java-spring,Java / Spring Boot,30,7768,23.3
+java-spring,Java / Spring Boot,32,7248,21.8
+java-spring,Java / Spring Boot,34,6347,19.1
+java-spring,Java / Spring Boot,36,7990,24.0
+java-spring,Java / Spring Boot,38,8678,26.1
+java-spring,Java / Spring Boot,40,10746,32.3
+java-spring,Java / Spring Boot,42,13086,39.3
+java-spring,Java / Spring Boot,44,13013,39.1
+java-spring,Java / Spring Boot,46,13273,39.9
+java-spring,Java / Spring Boot,48,16119,48.4
+java-spring,Java / Spring Boot,50,18282,54.9
+java-spring,Java / Spring Boot,52,21163,63.6
+java-spring,Java / Spring Boot,54,24856,74.7
+java-spring,Java / Spring Boot,56,24948,75.0
+java-spring,Java / Spring Boot,58,24223,72.8
+java-spring,Java / Spring Boot,60,25196,75.7

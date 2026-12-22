@@ -126,7 +126,7 @@ function plot(id,rows,draw,axis){
 }
 function table(id,head,rows){const t=el('table'),h=el('tr');head.forEach(x=>h.append(el('th','',x)));t.append(h);rows.forEach(r=>{const w=el('tr');r.forEach(x=>w.append(el('td','',x)));t.append(w)});$(id).replaceChildren(t)}
 const logScale=(lo,hi)=>v=>(Math.log(v)-Math.log(lo))/(Math.log(hi)-Math.log(lo));
-const logTicks=(lo,hi,f)=>[...Array(8).keys()].map(e=>10**(e-2)).filter(v=>v>=lo&&v<=hi).map(v=>[logScale(lo,hi)(v),f(v)]);
+const logTicks=(lo,hi,f)=>[...Array(8).keys()].flatMap(e=>(hi/lo<100?[1,2,5]:[1]).map(m=>m*10**(e-2))).filter(v=>v>=lo&&v<=hi).map(v=>[logScale(lo,hi)(v),f(v)]);
 
 function throughput(ep){
   for(const b of $('eps').children)b.setAttribute('aria-pressed',b.dataset.ep===ep);
@@ -154,8 +154,8 @@ hint(w,`${r.label}\n起動直後 ${n0(r.idle_mb)} MB → 負荷後 ${n0(r.loaded
 table('st-t',['実装','起動時間 ms','最小〜最大','起動直後 MB','負荷後 MB'],rows.map(r=>[r.label,n0(r.startup_ms_median),n0(r.startup_ms_min)+'〜'+n0(r.startup_ms_max),n0(r.idle_mb),n0(r.loaded_mb)]))}
 
 for(const k of [...new Set(D.coldstart.map(r=>r.label))]){
-  const rs=D.coldstart.filter(r=>r.label===k),mx=Math.max(125,...D.coldstart.map(r=>r.pct_of_steady+5)),X=s=>30+s/60*165,Y=v=>92-v/mx*84,f=el('figure','',k);
-  f.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 200 112" role="img" aria-label="${k}: 最初の2秒は安定時の${Math.round(rs[0].pct_of_steady)}%">`+[0,50,100].map(v=>`<line x1="30" x2="195" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="26" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join('')+[0,20,40,60].map(s=>`<text x="${X(s)}" y="108" text-anchor="middle">${s}</text>`).join('')+`<polyline fill="none" stroke="var(--fw)" stroke-width="2" stroke-linejoin="round" points="${rs.map(r=>X(r.elapsed_s)+','+Y(r.pct_of_steady)).join(' ')}"/>`+rs.map(r=>`<circle cx="${X(r.elapsed_s)}" cy="${Y(r.pct_of_steady)}" r="6" fill="transparent"><title>${r.elapsed_s}秒: ${n0(r.rps)} 件/秒 (${Math.round(r.pct_of_steady)}%)</title></circle>`).join('')+'</svg>');
+  const rs=D.coldstart.filter(r=>r.label===k),mx=Math.max(125,...D.coldstart.map(r=>r.pct_of_steady+5)),X=s=>37+s/60*150,Y=v=>92-v/mx*84,f=el('figure','',k);
+  f.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 200 112" role="img" aria-label="${k}: 最初の2秒は安定時の${Math.round(rs[0].pct_of_steady)}%">`+[0,50,100].map(v=>`<line x1="37" x2="187" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="33" y="${Y(v)+4}" text-anchor="end">${v}%</text>`).join('')+[0,20,40,60].map(s=>`<text x="${X(s)}" y="108" text-anchor="middle">${s}${s===60?"秒":""}</text>`).join('')+`<polyline fill="none" stroke="var(--fw)" stroke-width="2" stroke-linejoin="round" points="${rs.map(r=>X(r.elapsed_s)+','+Y(r.pct_of_steady)).join(' ')}"/>`+rs.map(r=>`<circle cx="${X(r.elapsed_s)}" cy="${Y(r.pct_of_steady)}" r="6" fill="transparent"><title>${r.elapsed_s}秒: ${n0(r.rps)} 件/秒 (${Math.round(r.pct_of_steady)}%)</title></circle>`).join('')+'</svg>');
   $('cold').append(f);
 }
 </script>
