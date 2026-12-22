@@ -6,6 +6,8 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
+import io.lettuce.core.RedisClient;
+import io.lettuce.core.api.sync.RedisCommands;
 import java.io.File;
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -14,8 +16,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.regex.Pattern;
-import redis.clients.jedis.JedisPool;
-import redis.clients.jedis.JedisPoolConfig;
 
 public class Main {
     record Item(int id, String name, int price, int stock, String description) {}
@@ -61,8 +61,8 @@ public class Main {
         hc.setJdbcUrl("jdbc:postgresql://" + pg.getHost() + ":" + pg.getPort() + pg.getPath());
         hc.setUsername(user[0]); hc.setPassword(user[1]); hc.setMaximumPoolSize(16);
         HikariDataSource ds = new HikariDataSource(hc);
-        JedisPoolConfig jc = new JedisPoolConfig(); jc.setMaxTotal(16); jc.setMaxIdle(16);
-        JedisPool redis = new JedisPool(jc, URI.create(System.getenv("REDIS_URL")));
+        // JedisPool は使わない: 仮想スレッド + 1コアだと接続プールの待ちループで停止した (docs/01 参照)
+        RedisCommands<String, String> redis = RedisClient.create(System.getenv("REDIS_URL")).connect().sync();
 
         HttpServer s = HttpServer.create(new InetSocketAddress("127.0.0.1", Integer.parseInt(System.getenv("PORT"))), 1024);
         s.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
@@ -89,8 +89,7 @@ public class Main {
             if (item == null) send(x, 404, new Err("not found")); else send(x, 200, item);
         });
         route(s, "/cache/", x -> {
-            String v;
-            try (var j = redis.getResource()) { v = j.get("item:" + x.getRequestURI().getPath().substring(7)); }
+            String v = redis.get("item:" + x.getRequestURI().getPath().substring(7));
             if (v == null) send(x, 404, new Err("not found")); else send(x, 200, v.getBytes(StandardCharsets.UTF_8));
         });
         s.start();

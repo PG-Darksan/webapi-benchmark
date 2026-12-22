@@ -57,6 +57,19 @@ def core_times():
     return out
 
 
+def machine_speed():
+    """サーバー用コアで決まった計算をして速さを測る (回/ms)。仮想マシンの速さは時間とともに変わるので、その揺れの目安にする"""
+    before = os.sched_getaffinity(0)
+    os.sched_setaffinity(0, {int(SERVER_CPU)})
+    try:
+        t, x = time.perf_counter(), 1
+        for _ in range(1_000_000):
+            x = (x * 1103515245 + 12345) & 0x7FFFFFFF
+        return round(1000 / (time.perf_counter() - t), 1)
+    finally:
+        os.sched_setaffinity(0, before)
+
+
 def core_usage(a, b):
     busy = [round((y[0] - x[0]) / max(1, y[2] - x[2]), 3) for x, y in zip(a, b)]
     steal = sum(y[1] - x[1] for x, y in zip(a, b)) / max(1, sum(y[2] - x[2] for x, y in zip(a, b)))

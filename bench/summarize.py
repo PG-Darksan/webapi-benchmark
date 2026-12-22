@@ -73,6 +73,9 @@ if __name__ == "__main__":
     write("summary.csv", throughput())
     write("latency.csv", latency())
     write("startup.csv", startup())
-    write("coldstart.csv", [{"impl": r["impl"], "label": IMPLS[r["impl"]][1], "elapsed_s": r["window"] * r["window_s"], "rps": round(r["rps"])} for r in load("coldstart")])
-    bad = [r for r in throughput() if r["errors"]]
-    print("エラーのあった測定:", bad or "なし")
+    steady = {r["impl"]: r["rps_median"] for r in throughput() if r["endpoint"] == "json"}
+    write("coldstart.csv", [{"impl": r["impl"], "label": IMPLS[r["impl"]][1], "elapsed_s": r["window"] * r["window_s"], "rps": round(r["rps"]),
+                             "pct_of_steady": round(r["rps"] / steady[r["impl"]] * 100, 1)} for r in load("coldstart")])
+    speed = sorted(r["machine_speed"] for p in ("throughput", "latency") for r in load(p))
+    print(f"マシンの速さの揺れ: 中央値を1として {speed[0] / st.median(speed):.2f}〜{speed[-1] / st.median(speed):.2f}")
+    print("エラーのあった測定:", [r for r in throughput() if r["errors"]] or "なし")

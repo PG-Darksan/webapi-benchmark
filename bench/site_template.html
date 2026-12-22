@@ -63,7 +63,7 @@ th:first-child,td:first-child{text-align:left}
 __LEAD__
 
 <h2>1秒あたりの処理件数</h2>
-<p class="sub">64本の接続から休みなく送ったときの限界値。棒は3回の中央値、細線は最小〜最大。</p>
+<p class="sub">64本の接続から休みなく送ったときの限界値。棒は5回の中央値、細線は最小〜最大。</p>
 <div class="bar-ctl" id="eps" role="group" aria-label="処理の種類"></div>
 <div class="legend"><span><i class="sq" style="background:var(--fw)"></i>フレームワーク</span><span><i class="sq" style="background:var(--raw)"></i>標準機能・薄い層</span></div>
 <div id="tp"></div>
@@ -87,14 +87,16 @@ __LEAD__
 <details><summary>起動時間とメモリを表で見る</summary><div class="scroll" id="st-t"></div></details>
 
 <h2>起動直後の速度の立ち上がり</h2>
-<p class="sub">小さなJSONの応答。最後の10秒の平均を100%とした割合で、横軸は負荷をかけ始めてからの秒数。1回だけの測定。</p>
+<p class="sub">小さなJSONの応答。慣らしを終えたときの速度を100%とした割合で、横軸は負荷をかけ始めてからの秒数。Java は60秒、他は30秒まで。1回だけの測定。</p>
 <div class="multi" id="cold"></div>
 
 <h2>測定条件</h2>
 <ul class="sub">
 <li>マシン: __MACHINE__</li>
 <li>CPUの割り当て: サーバー1コア、PostgreSQLとRedisで1コア、負荷をかける側2コア</li>
-<li>慣らし運転: Java は各処理15秒、それ以外は2秒。その後5秒間を測定し、順番を入れ替えて3回繰り返した</li>
+<li>処理件数: 各処理を2秒慣らしてから3秒測定。実装の順番を毎回入れ替えて5回繰り返した</li>
+<li>Java だけは、慣らしの間に全コアで12秒動かして JIT コンパイルを済ませ、1コアに戻してから測った</li>
+<li>マシンの速さは時間とともに揺れる。1.3倍以内の差は、順位として受け取らないでほしい</li>
 <li>同じマシンの中で測っているため、実際のネットワークの遅延は含まない。絶対値ではなく相対的な差として見てほしい</li>
 <li>バージョン: __VERSIONS__</li>
 </ul>
@@ -152,8 +154,8 @@ hint(w,`${r.label}\n起動直後 ${n0(r.idle_mb)} MB → 負荷後 ${n0(r.loaded
 table('st-t',['実装','起動時間 ms','最小〜最大','起動直後 MB','負荷後 MB'],rows.map(r=>[r.label,n0(r.startup_ms_median),n0(r.startup_ms_min)+'〜'+n0(r.startup_ms_max),n0(r.idle_mb),n0(r.loaded_mb)]))}
 
 for(const k of [...new Set(D.coldstart.map(r=>r.label))]){
-  const rs=D.coldstart.filter(r=>r.label===k),base=rs.slice(-5).reduce((s,r)=>s+r.rps,0)/5,X=s=>30+s/30*165,Y=v=>92-v/125*84,f=el('figure','',k);
-  f.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 200 112" role="img" aria-label="${k}: 最初の2秒は安定時の${Math.round(rs[0].rps/base*100)}%">`+[0,50,100].map(v=>`<line x1="30" x2="195" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="26" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join('')+[0,10,20,30].map(s=>`<text x="${X(s)}" y="108" text-anchor="middle">${s}</text>`).join('')+`<polyline fill="none" stroke="var(--fw)" stroke-width="2" stroke-linejoin="round" points="${rs.map(r=>X(r.elapsed_s)+','+Y(r.rps/base*100)).join(' ')}"/>`+rs.map(r=>`<circle cx="${X(r.elapsed_s)}" cy="${Y(r.rps/base*100)}" r="6" fill="transparent"><title>${r.elapsed_s}秒: ${n0(r.rps)} 件/秒 (${Math.round(r.rps/base*100)}%)</title></circle>`).join('')+'</svg>');
+  const rs=D.coldstart.filter(r=>r.label===k),mx=Math.max(125,...D.coldstart.map(r=>r.pct_of_steady+5)),X=s=>30+s/60*165,Y=v=>92-v/mx*84,f=el('figure','',k);
+  f.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 200 112" role="img" aria-label="${k}: 最初の2秒は安定時の${Math.round(rs[0].pct_of_steady)}%">`+[0,50,100].map(v=>`<line x1="30" x2="195" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="26" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join('')+[0,20,40,60].map(s=>`<text x="${X(s)}" y="108" text-anchor="middle">${s}</text>`).join('')+`<polyline fill="none" stroke="var(--fw)" stroke-width="2" stroke-linejoin="round" points="${rs.map(r=>X(r.elapsed_s)+','+Y(r.pct_of_steady)).join(' ')}"/>`+rs.map(r=>`<circle cx="${X(r.elapsed_s)}" cy="${Y(r.pct_of_steady)}" r="6" fill="transparent"><title>${r.elapsed_s}秒: ${n0(r.rps)} 件/秒 (${Math.round(r.pct_of_steady)}%)</title></circle>`).join('')+'</svg>');
   $('cold').append(f);
 }
 </script>

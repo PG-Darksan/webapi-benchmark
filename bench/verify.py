@@ -3,6 +3,7 @@
 import json, random, sys
 from impls import IMPLS, ROOT
 from lib import Server, request
+from run import ENDPOINTS, wrk
 
 ITEMS = json.loads((ROOT / "servers/shared/items.json").read_text())
 ORDER = json.loads((ROOT / "bench/order.json").read_text())
@@ -56,6 +57,11 @@ def check(key):
                {"customer": ORDER["customer"], "count": len(ORDER["items"]), "total": total})
         for name, body in bad_orders():
             expect(f"POST /orders ({name})", request("POST", "/orders", body), 422)
+        for ep in ENDPOINTS:  # 1件ずつでは出ない停止やエラーを見つけるため、64接続でも確かめる
+            try:
+                wrk(ep, 1, 64)
+            except RuntimeError as e:
+                errs.append(f"並行アクセス {e}")
         size = len(request("GET", "/items")[2])
         print(f"{'NG' if errs else 'OK'}  {key:16s} 起動 {s.startup_s:6.3f}s  /items {size} bytes", *errs, sep="\n     " if errs else "", flush=True)
     return not errs

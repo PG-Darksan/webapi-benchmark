@@ -54,7 +54,7 @@ def save(fig, name):
 
 def chart_throughput(rows, ep):
     rows = sorted((r for r in rows if r["endpoint"] == ep), key=lambda r: r["rps_median"])
-    fig, ax = frame(len(rows), EP_TITLE[ep], "1秒あたりの処理件数。サーバーは1コア、64接続。棒は中央値、細線は3回の最小〜最大")
+    fig, ax = frame(len(rows), EP_TITLE[ep], "1秒あたりの処理件数。サーバーは1コア、64接続。棒は中央値、細線は5回の最小〜最大")
     y = range(len(rows))
     v = [r["rps_median"] for r in rows]
     ax.barh(y, v, height=0.6, color=[KIND[r["kind"]] for r in rows])
@@ -130,16 +130,15 @@ def chart_coldstart(rows):
     fig, axes = plt.subplots(1, len(keys), figsize=(11, 2.9), sharey=True)
     fig.subplots_adjust(left=0.06, right=0.985, top=0.68, bottom=0.17, wspace=0.14)
     fig.text(0.012, 0.92, "起動直後からの速度の立ち上がり (GET /json)", fontsize=13.5, weight="bold")
-    fig.text(0.012, 0.835, "最後の10秒の平均を100%とした割合。横軸は負荷をかけ始めてからの秒数", fontsize=9, color=SUB)
+    fig.text(0.012, 0.835, "慣らしを終えたときの速度を100%とした割合。横軸は負荷をかけ始めてからの秒数。Java は60秒、他は30秒まで", fontsize=9, color=SUB)
     for ax, k in zip(axes, keys):
         rs = [r for r in rows if r["label"] == k]
-        base = sum(r["rps"] for r in rs[-5:]) / 5
         ax.axhline(100, color=SUB, lw=1, ls=(0, (6, 4)))
-        ax.plot([r["elapsed_s"] for r in rs], [r["rps"] / base * 100 for r in rs], color="#257de0", lw=2)
+        ax.plot([r["elapsed_s"] for r in rs], [r["pct_of_steady"] for r in rs], color="#257de0", lw=2)
         ax.set_title(k, fontsize=9.5, loc="left", color=INK)
-        ax.set_ylim(0, 125)
-        ax.set_xlim(0, 31)
-        ax.set_xticks([0, 10, 20, 30])
+        ax.set_ylim(0, max(125, max(r["pct_of_steady"] for r in rows) + 5))
+        ax.set_xlim(0, 62)
+        ax.set_xticks([0, 20, 40, 60])
         ax.set_yticks([0, 50, 100], ["0%", "50%", "100%"])
         ax.grid(axis="y", color=GRID, lw=0.8)
         ax.tick_params(length=0, labelcolor=SUB)
@@ -154,9 +153,9 @@ def table(head, rows):
 
 def markdown(tp, lat, su, cold):
     out = ["# 測定結果", "", "このファイルは `bench/report.py` が `results/*.csv` から作ります。手で直さないでください。", "",
-           "条件は [01_測定方法](01_測定方法.md)、読み取れることは [03_考察](03_考察.md) にまとめています。値は特記がなければ3回の中央値です。", ""]
+           "条件は [01_測定方法](01_測定方法.md)、読み取れることは [03_考察](03_考察.md) にまとめています。最大スループットは5回、応答時間は3回、起動時間は5回の中央値です。", ""]
     out += ["## 最大スループット", "", "サーバーを1コアに固定し、64本の接続から休みなくリクエストを送ったときの値です。",
-            "p50〜p99 は処理能力の限界まで負荷をかけた状態の値なので、待ち行列の時間を含みます。通常の負荷での応答時間は「一定負荷での応答時間」を見てください。", ""]
+            "p50〜p99 は処理能力の限界まで負荷をかけた状態の値なので、待ち行列の時間を含みます (wrk の補正込み)。通常の負荷での応答時間は「一定負荷での応答時間」を見てください。", ""]
     for ep in EPS:
         rs = sorted((r for r in tp if r["endpoint"] == ep), key=lambda r: -r["rps_median"])
         out += [f"### {EP_TITLE[ep]}", "", f"![{EP_TITLE[ep]}](charts/throughput_{ep}.png)", "",
