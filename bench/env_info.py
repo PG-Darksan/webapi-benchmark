@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """測定環境とバージョンを results/environment.json に記録する"""
 import json, os, pathlib, platform, re, subprocess
-from impls import ROOT, SERVERS
+from impls import ENV, ROOT, SERVERS
 
-E = {k: v for k, v in os.environ.items() if k not in ("JAVA_TOOL_OPTIONS", "_JAVA_OPTIONS")}
+E = {k: v for k, v in os.environ.items() if k not in ("JAVA_TOOL_OPTIONS", "_JAVA_OPTIONS")} | {"PATH": ENV["PATH"], "RUBY_YJIT_ENABLE": "1"}
 
 
 def sh(c):
@@ -36,7 +36,7 @@ info = {
                    "Laravel": sh("php php-laravel/artisan --version"), "Puma": grep("ruby-rack/Gemfile", r'"puma", "([^"]+)"'),
                    "Rails": grep("ruby-rails/Gemfile", r'"rails", "([^"]+)"')},
     "services": {"PostgreSQL": sh("psql --version"), "Redis": sh("redis-server --version"), "nginx": sh("nginx -v")},
-    "load_tools": {"wrk": sh("wrk -v"), "vegeta": sh("vegeta -version")},
+    "load_tools": {"wrk": sh("wrk -v"), "vegeta": sh("go version -m $(which vegeta) | grep -P '\\tmod\\t' | awk '{print $3}'")},
 }
 out = ROOT / "results/environment.json"
 out.write_text(json.dumps(info, ensure_ascii=False, indent=2) + "\n")

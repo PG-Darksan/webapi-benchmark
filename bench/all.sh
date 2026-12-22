@@ -9,4 +9,4 @@ python3 env_info.py > /dev/null
 run --phase startup
 run --phase throughput
 run --phase latency
-run --phase coldstart --only java-spring java-httpserver node-express bun-hono go-gin
+run --phase coldstart --only java-spring java-httpserver node-express ruby-rails go-gin

@@ -15,7 +15,7 @@
     "Rust": "rustc 1.97.0 (2d8144b78 2026-07-07)",
     "Java": "openjdk version \"21.0.13.1\" 2026-11-17",
     "PHP": "PHP 8.3.6 (fpm-fcgi) (built: Dec 17 2026 16:03:43)",
-    "Ruby": "ruby 3.3.6 (2024-11-05 revision 75015d4c1f) [x86_64-linux]"
+    "Ruby": "ruby 3.3.6 (2024-11-05 revision 75015d4c1f) +YJIT [x86_64-linux]"
   },
   "frameworks": {
     "axum": "0.8.9",
@@ -40,6 +40,6 @@
   },
   "load_tools": {
     "wrk": "wrk debian/4.1.0-4build2 [epoll] Copyright (C) 2012 Will Glozer",
-    "vegeta": "Version: "
+    "vegeta": "v12.13.0"
   }
 }

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web API 速度比較の実測結果</title>
+<meta name="description" content="8言語17種類の Web API 実装を同じ条件で実測した、処理件数・応答時間・起動時間・メモリの比較">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='1' y='2' width='14' height='3' fill='%23257de0'/><rect x='1' y='7' width='9' height='3' fill='%23257de0'/><rect x='1' y='12' width='4' height='3' fill='%23f47230'/></svg>">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#191919;--sub:#5f5f5f;--grid:#e4e4e4;--link:#c4c4c4;--hover:#f5f5f5;--fw:#257de0;--raw:#f47230}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#191919;--ink:#efefef;--sub:#a6a6a6;--grid:#333;--link:#555;--hover:#242424;--fw:#338ced;--raw:#e76624}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:860px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:1.75rem;line-height:1.35;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.2rem;line-height:1.4;margin:3.5rem 0 .25rem}
+p{margin:.25rem 0 1rem;max-width:44em}
+.sub{color:var(--sub);font-size:.875rem}
+a{color:var(--fw)}
+ul{padding-left:1.25em;max-width:44em}
+.bar-ctl{display:flex;flex-wrap:wrap;gap:6px;margin:1rem 0 .75rem}
+.bar-ctl button{font:inherit;font-size:.875rem;padding:6px 12px;min-height:36px;border:1px solid var(--grid);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+.bar-ctl button:hover{background:var(--hover)}
+.bar-ctl button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--fw);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.8125rem;color:var(--sub);margin:.25rem 0 .5rem}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.legend i.sq{border-radius:2px}
+.row{display:grid;grid-template-columns:172px 1fr;align-items:center;gap:12px;height:30px;font-size:.875rem;border-radius:4px}
+.row:hover,.row:focus-visible{background:var(--hover)}
+.row>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.track{position:relative;height:100%;margin-right:64px}
+.track>*{position:absolute;top:50%;transform:translateY(-50%)}
+.bar{left:0;height:17px;border-radius:0 4px 4px 0}
+.whisk{height:1.5px;background:var(--ink)}
+.seg{height:2px;background:var(--link)}
+.dot{width:11px;height:11px;border-radius:50%;margin-left:-5.5px;box-shadow:0 0 0 2px var(--bg)}
+.dot.o{background:var(--bg)!important;border:2px solid var(--fw)}
+.val{white-space:nowrap;font-size:.8125rem}
+.axis{height:22px;font-size:.75rem;color:var(--sub)}
+.axis .track>*{transform:translateX(-50%);top:2px;white-space:nowrap}
+.plot{position:relative}
+.gl{position:absolute;top:0;bottom:22px;width:1px;background:var(--grid);z-index:-1}
+.multi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-top:.75rem}
+.multi figure{margin:0;font-size:.8125rem}
+.multi svg{display:block;width:100%;height:auto;margin-top:4px}
+.multi text{font-size:11px;fill:var(--sub)}
+details{margin:.75rem 0}
+summary{cursor:pointer;font-size:.875rem;color:var(--sub)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:.8125rem;margin-top:.5rem;min-width:100%}
+th,td{padding:5px 10px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{font-weight:600;color:var(--sub)}
+th:first-child,td:first-child{text-align:left}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);font-size:.8125rem;line-height:1.6;padding:8px 11px;border-radius:6px;white-space:pre;display:none}
+@media (max-width:560px){main{padding-top:24px}h1{font-size:1.4rem}.row{grid-template-columns:128px 1fr;gap:8px;font-size:.75rem}.track{margin-right:52px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Web API 速度比較の実測結果</h1>
+<p class="sub">8言語17種類の実装を、同じ仕様・同じ1コアで測定。__DATE__ 測定</p>
+__LEAD__
+
+<h2>1秒あたりの処理件数</h2>
+<p class="sub">64本の接続から休みなく送ったときの限界値。棒は3回の中央値、細線は最小〜最大。</p>
+<div class="bar-ctl" id="eps" role="group" aria-label="処理の種類"></div>
+<div class="legend"><span><i class="sq" style="background:var(--fw)"></i>フレームワーク</span><span><i class="sq" style="background:var(--raw)"></i>標準機能・薄い層</span></div>
+<div id="tp"></div>
+<details><summary>表で見る</summary><div class="scroll" id="tp-t"></div></details>
+
+<h2>余裕のある負荷での応答時間</h2>
+<p class="sub">毎秒100件の一定間隔で PostgreSQL の1行読み取りを送ったとき。対数目盛、3回の中央値。p99 は「100件中99件がこの時間以内」の意味。</p>
+<div class="legend"><span><i style="background:var(--fw)"></i>p50</span><span><i style="background:var(--raw)"></i>p99</span></div>
+<div id="lat"></div>
+<details><summary>表で見る</summary><div class="scroll" id="lat-t"></div></details>
+
+<h2>起動から最初の応答まで</h2>
+<p class="sub">対数目盛。点は5回の中央値、線は最小〜最大。</p>
+<div class="legend"><span><i style="background:var(--fw)"></i>フレームワーク</span><span><i style="background:var(--raw)"></i>標準機能・薄い層</span></div>
+<div id="st"></div>
+
+<h2>メモリ使用量</h2>
+<p class="sub">全プロセスの合計 (PSS)。右の数値は負荷後。</p>
+<div class="legend"><span><i style="border:2px solid var(--fw)"></i>起動直後</span><span><i style="background:var(--fw)"></i>負荷後の最大</span></div>
+<div id="mem"></div>
+<details><summary>起動時間とメモリを表で見る</summary><div class="scroll" id="st-t"></div></details>
+
+<h2>起動直後の速度の立ち上がり</h2>
+<p class="sub">小さなJSONの応答。最後の10秒の平均を100%とした割合で、横軸は負荷をかけ始めてからの秒数。1回だけの測定。</p>
+<div class="multi" id="cold"></div>
+
+<h2>測定条件</h2>
+<ul class="sub">
+<li>マシン: __MACHINE__</li>
+<li>CPUの割り当て: サーバー1コア、PostgreSQLとRedisで1コア、負荷をかける側2コア</li>
+<li>慣らし運転: Java は各処理15秒、それ以外は2秒。その後5秒間を測定し、順番を入れ替えて3回繰り返した</li>
+<li>同じマシンの中で測っているため、実際のネットワークの遅延は含まない。絶対値ではなく相対的な差として見てほしい</li>
+<li>バージョン: __VERSIONS__</li>
+</ul>
+<p class="sub">コード、生データ、測定方法の詳細は <a href="https://github.com/PG-Darksan/webapi-benchmark">GitHub のリポジトリ</a>にあります。</p>
+</main>
+<div id="tip" role="status"></div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i);
+const n0=v=>Math.round(v).toLocaleString('ja-JP'),ms=v=>v>=100?n0(v):v>=10?v.toFixed(1):v.toFixed(2),dur=v=>v>=1000?(v/1000).toFixed(1)+' 秒':Math.round(v)+' ms';
+const EP={json:'小さなJSON',items:'大きなJSON 約120KB',orders:'POSTと検証',db:'PostgreSQL読み取り',cache:'Redis読み取り'};
+const el=(t,c,x,s)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(s)Object.assign(e.style,s);return e};
+const pc=v=>v*100+'%',col=k=>`var(--${k})`;
+const tip=$('tip');
+function hint(row,text){
+  row.tabIndex=0;row.setAttribute('aria-label',text.replace(/\n/g,'、'));
+  const show=(x,y)=>{tip.textContent=text;tip.style.display='block';const r=tip.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(x+14,innerWidth-r.width-8))+'px';tip.style.top=(y+r.height+20>innerHeight?y-r.height-10:y+14)+'px'};
+  row.onpointermove=e=>show(e.clientX,e.clientY);row.onpointerleave=row.onblur=()=>tip.style.display='none';
+  row.onfocus=()=>{if(row.matches(':focus-visible')){const r=row.getBoundingClientRect();show(r.left+180,r.top+8)}};
+}
+function plot(id,rows,draw,axis){
+  const p=el('div','plot');
+  for(const r of rows){const w=el('div','row'),t=el('div','track');w.append(el('span','',r.label),t);draw(r,t,w);p.append(w)}
+  if(axis){const w=el('div','row axis'),t=el('div','track');for(const [x,l] of axis)t.append(el('span','',l,{left:pc(x)}));w.append(el('span'),t);p.append(w)}
+  $(id).replaceChildren(p);
+  if(axis)for(const t of p.querySelectorAll('.row:not(.axis) .track'))for(const [x] of axis)t.prepend(el('div','',null,{left:pc(x),width:'1px',height:'100%',background:'var(--grid)'}));
+}
+function table(id,head,rows){const t=el('table'),h=el('tr');head.forEach(x=>h.append(el('th','',x)));t.append(h);rows.forEach(r=>{const w=el('tr');r.forEach(x=>w.append(el('td','',x)));t.append(w)});$(id).replaceChildren(t)}
+const logScale=(lo,hi)=>v=>(Math.log(v)-Math.log(lo))/(Math.log(hi)-Math.log(lo));
+const logTicks=(lo,hi,f)=>[...Array(8).keys()].map(e=>10**(e-2)).filter(v=>v>=lo&&v<=hi).map(v=>[logScale(lo,hi)(v),f(v)]);
+
+function throughput(ep){
+  for(const b of $('eps').children)b.setAttribute('aria-pressed',b.dataset.ep===ep);
+  const rows=D.throughput.filter(r=>r.endpoint===ep).sort((a,b)=>b.rps_median-a.rps_median),max=Math.max(...rows.map(r=>r.rps_max));
+  plot('tp',rows,(r,t,w)=>{
+    t.append(el('div','bar',null,{width:pc(r.rps_median/max),background:col(r.kind)}),el('div','whisk',null,{left:pc(r.rps_min/max),width:pc((r.rps_max-r.rps_min)/max)}),el('div','val',n0(r.rps_median),{left:`calc(${pc(r.rps_max/max)} + 7px)`}));
+    hint(w,`${r.label}\n中央値 ${n0(r.rps_median)} 件/秒 (${n0(r.rps_min)}〜${n0(r.rps_max)})\nCPU時間 ${n0(r.server_cpu_us_per_req)} μs/件\n限界負荷での p50 ${ms(r.p50_ms)} / p99 ${ms(r.p99_ms)} ms`);
+  });
+  table('tp-t',['実装','件/秒','最小〜最大','p50 ms','p95 ms','p99 ms','CPU μs/件'],rows.map(r=>[r.label,n0(r.rps_median),n0(r.rps_min)+'〜'+n0(r.rps_max),ms(r.p50_ms),ms(r.p95_ms),ms(r.p99_ms),n0(r.server_cpu_us_per_req)]));
+}
+for(const k in EP){const b=el('button','',EP[k]);b.type='button';b.dataset.ep=k;b.onclick=()=>throughput(k);$('eps').append(b)}
+throughput('json');
+
+{const rows=[...D.latency].sort((a,b)=>a.p99_ms-b.p99_ms),lo=Math.min(...rows.map(r=>r.p50_ms))/1.25,hi=Math.max(...rows.map(r=>r.p99_ms))*1.05,x=logScale(lo,hi);
+plot('lat',rows,(r,t,w)=>{t.append(el('div','seg',null,{left:pc(x(r.p50_ms)),width:pc(x(r.p99_ms)-x(r.p50_ms))}),el('div','dot',null,{left:pc(x(r.p50_ms)),background:col('fw')}),el('div','dot',null,{left:pc(x(r.p99_ms)),background:col('raw')}),el('div','val',ms(r.p99_ms)+' ms',{left:`calc(${pc(x(r.p99_ms))} + 11px)`}));
+hint(w,`${r.label}\np50 ${ms(r.p50_ms)} / p95 ${ms(r.p95_ms)} / p99 ${ms(r.p99_ms)} ms\np99 の最小〜最大 ${ms(r.p99_min_ms)}〜${ms(r.p99_max_ms)} ms\nCPU使用率 ${n0(r.server_cpu_util_pct)}%`)},logTicks(lo,hi,v=>v+' ms'));
+table('lat-t',['実装','p50 ms','p95 ms','p99 ms','p99 の最小〜最大','CPU使用率'],rows.map(r=>[r.label,ms(r.p50_ms),ms(r.p95_ms),ms(r.p99_ms),ms(r.p99_min_ms)+'〜'+ms(r.p99_max_ms),n0(r.server_cpu_util_pct)+'%']))}
+
+{const rows=[...D.startup].sort((a,b)=>a.startup_ms_median-b.startup_ms_median),lo=Math.min(...rows.map(r=>r.startup_ms_min))/1.25,hi=Math.max(...rows.map(r=>r.startup_ms_max))*1.05,x=logScale(lo,hi);
+plot('st',rows,(r,t,w)=>{t.append(el('div','seg',null,{left:pc(x(r.startup_ms_min)),width:pc(x(r.startup_ms_max)-x(r.startup_ms_min))}),el('div','dot',null,{left:pc(x(r.startup_ms_median)),background:col(r.kind)}),el('div','val',dur(r.startup_ms_median),{left:`calc(${pc(x(r.startup_ms_max))} + 11px)`}));
+hint(w,`${r.label}\n中央値 ${dur(r.startup_ms_median)} (${dur(r.startup_ms_min)}〜${dur(r.startup_ms_max)})`)},logTicks(lo,hi,v=>v>=1000?v/1000+' 秒':v+' ms'));
+const m=[...D.startup].sort((a,b)=>a.loaded_mb-b.loaded_mb),mx=Math.max(...m.map(r=>r.loaded_mb)),step=mx>250?100:50;
+plot('mem',m,(r,t,w)=>{t.append(el('div','seg',null,{left:pc(Math.min(r.idle_mb,r.loaded_mb)/mx),width:pc(Math.abs(r.loaded_mb-r.idle_mb)/mx)}),el('div','dot o',null,{left:pc(r.idle_mb/mx)}),el('div','dot',null,{left:pc(r.loaded_mb/mx),background:col('fw')}),el('div','val',n0(r.loaded_mb)+' MB',{left:`calc(${pc(Math.max(r.idle_mb,r.loaded_mb)/mx)} + 11px)`}));
+hint(w,`${r.label}\n起動直後 ${n0(r.idle_mb)} MB → 負荷後 ${n0(r.loaded_mb)} MB`)},[...Array(Math.floor(mx/step)+1).keys()].map(i=>[i*step/mx,i*step+(i?' MB':'')]));
+table('st-t',['実装','起動時間 ms','最小〜最大','起動直後 MB','負荷後 MB'],rows.map(r=>[r.label,n0(r.startup_ms_median),n0(r.startup_ms_min)+'〜'+n0(r.startup_ms_max),n0(r.idle_mb),n0(r.loaded_mb)]))}
+
+for(const k of [...new Set(D.coldstart.map(r=>r.label))]){
+  const rs=D.coldstart.filter(r=>r.label===k),base=rs.slice(-5).reduce((s,r)=>s+r.rps,0)/5,X=s=>30+s/30*165,Y=v=>92-v/125*84,f=el('figure','',k);
+  f.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 200 112" role="img" aria-label="${k}: 最初の2秒は安定時の${Math.round(rs[0].rps/base*100)}%">`+[0,50,100].map(v=>`<line x1="30" x2="195" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="26" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join('')+[0,10,20,30].map(s=>`<text x="${X(s)}" y="108" text-anchor="middle">${s}</text>`).join('')+`<polyline fill="none" stroke="var(--fw)" stroke-width="2" stroke-linejoin="round" points="${rs.map(r=>X(r.elapsed_s)+','+Y(r.rps/base*100)).join(' ')}"/>`+rs.map(r=>`<circle cx="${X(r.elapsed_s)}" cy="${Y(r.rps/base*100)}" r="6" fill="transparent"><title>${r.elapsed_s}秒: ${n0(r.rps)} 件/秒 (${Math.round(r.rps/base*100)}%)</title></circle>`).join('')+'</svg>');
+  $('cold').append(f);
+}
+</script>
+</body>
+</html>

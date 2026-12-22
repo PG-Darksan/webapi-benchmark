@@ -35,6 +35,10 @@ def _one(cwd, *cmd, **env):
     return dict(cwd=SERVERS / cwd, cmds=[list(cmd)], env=env)
 
 
+# YJIT 付きでビルドした Ruby があればそれを使う (docs/04 参照)
+_RUBY_BIN = pathlib.Path(os.environ.get("BENCH_RUBY_BIN", "/opt/ruby-yjit/bin"))
+if _RUBY_BIN.exists():
+    ENV["PATH"] = f"{_RUBY_BIN}:{ENV['PATH']}"
 _BUNDLE = ["bundle", "exec", "puma", "-C", "puma.rb"]
 _G = str(SERVERS / "go/bin") + "/"
 _R = str(SERVERS / "rust/target/release") + "/"
