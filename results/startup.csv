@@ -1,18 +1,20 @@
 impl,label,language,kind,runs,startup_ms_median,startup_ms_min,startup_ms_max,idle_mb,loaded_mb
-rust-axum,Rust / axum,Rust,fw,5,6,6,6,3.1,4.7
-rust-actix,Rust / Actix Web,Rust,fw,5,6,6,6,5.9,13.4
-go-nethttp,Go / net/http,Go,raw,5,9,8,9,10.9,23.9
-go-gin,Go / Gin,Go,fw,5,11,8,11,18.3,32.5
-java-httpserver,Java / JDK HttpServer,Java,raw,5,2003,1918,2600,153.6,266.1
-java-spring,Java / Spring Boot,Java,fw,5,6685,6574,7722,232.7,334.4
-bun-serve,Bun / Bun.serve,Bun,raw,5,18,17,18,29.2,57.6
-bun-hono,Bun / Hono,Bun,fw,5,26,25,33,32.3,69.6
-node-http,Node.js / node:http,Node.js,raw,5,263,261,269,88.4,113.9
-node-fastify,Node.js / Fastify,Node.js,fw,5,396,383,497,117.3,129.6
-node-express,Node.js / Express,Node.js,fw,5,319,313,329,102.7,164.6
-python-fastapi,Python / FastAPI,Python,fw,5,366,362,384,56.4,59.0
-python-flask,Python / Flask,Python,fw,5,577,527,696,125.7,132.7
-php-plain,PHP / 素のPHP,PHP,raw,5,36,35,39,33.4,42.3
-php-laravel,PHP / Laravel,PHP,fw,5,193,192,248,51.8,74.8
-ruby-rack,Ruby / Rack + Puma,Ruby,raw,5,558,542,572,47.2,127.3
-ruby-rails,Ruby / Rails (API),Ruby,fw,5,1698,1632,1766,95.6,162.2
+rust-axum,Rust / axum,Rust,fw,5,7,6,19,2.9,4.7
+rust-actix,Rust / Actix Web,Rust,fw,5,8,6,31,5.3,13.5
+dart-http,Dart / dart:io,Dart,raw,5,9,8,11,8.1,67.4
+dart-shelf,Dart / Shelf,Dart,fw,5,12,8,17,8.9,72.6
+go-nethttp,Go / net/http,Go,raw,5,9,8,10,10.4,23.6
+go-gin,Go / Gin,Go,fw,5,10,9,1411,16.8,32.3
+java-httpserver,Java / JDK HttpServer,Java,raw,5,2053,1991,3440,153.3,267.3
+java-spring,Java / Spring Boot,Java,fw,5,6627,6282,7398,229.6,334.6
+bun-serve,Bun / Bun.serve,Bun,raw,5,18,18,124,28.3,52.6
+bun-hono,Bun / Hono,Bun,fw,5,27,24,46,31.3,65.4
+node-http,Node.js / node:http,Node.js,raw,5,259,228,288,94.5,116.1
+node-fastify,Node.js / Fastify,Node.js,fw,5,384,322,618,116.6,129.4
+node-express,Node.js / Express,Node.js,fw,5,326,312,344,102.5,164.0
+python-fastapi,Python / FastAPI,Python,fw,5,384,366,684,55.2,58.9
+python-flask,Python / Flask,Python,fw,5,589,487,1006,124.6,132.5
+php-plain,PHP / 素のPHP,PHP,raw,5,36,33,42,32.9,42.2
+php-laravel,PHP / Laravel,PHP,fw,5,198,182,283,51.2,74.8
+ruby-rack,Ruby / Rack + Puma,Ruby,raw,5,562,531,758,46.6,127.9
+ruby-rails,Ruby / Rails (API),Ruby,fw,5,1667,1528,2663,95.4,161.5

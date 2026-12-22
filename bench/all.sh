@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 全測定を順番に実行する (約80分)。測定どうしが干渉するため並列化しないこと。再実行すると続きから再開する
+# 全測定を順番に実行する (約75分)。測定どうしが干渉するため並列化しないこと。再実行すると続きから再開する
 set -euo pipefail
 cd "$(dirname "$0")"
 unset JAVA_TOOL_OPTIONS _JAVA_OPTIONS
