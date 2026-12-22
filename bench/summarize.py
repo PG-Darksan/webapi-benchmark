@@ -7,9 +7,27 @@ RAW, OUT = ROOT / "results/raw", ROOT / "results"
 EPS = ["json", "items", "orders", "db", "cache"]
 
 
-def load(phase):
-    f = RAW / f"{phase}.jsonl"
+def read(f):
     return [json.loads(l) for l in f.read_text().splitlines()] if f.exists() else []
+
+
+def load(phase):
+    """本測定に、bench/add.sh であとから追加した実装を足す。追加分に含まれる基準の実装は、ずれの確認にだけ使う"""
+    rows = read(RAW / f"{phase}.jsonl")
+    known = {r["impl"] for p in ("throughput",) for r in read(RAW / f"{p}.jsonl")}
+    return rows + [r for f in sorted((RAW / "added").glob(f"*-{phase}.jsonl")) for r in read(f) if r["impl"] not in known]
+
+
+def controls():
+    """追加の測定で一緒に測った基準の実装が、本測定と同じ速さだったかを比べる"""
+    base, out = read(RAW / "throughput.jsonl"), []
+    for f in sorted((RAW / "added").glob("*-throughput.jsonl")):
+        rows = read(f)
+        for key in sorted({r["impl"] for r in rows} & {r["impl"] for r in base}):
+            for ep in EPS:
+                a, b = (st.median(r["rps"] for r in x if r["impl"] == key and r["endpoint"] == ep) for x in (rows, base))
+                out.append({"session": f.name.removesuffix("-throughput.jsonl"), "impl": key, "endpoint": ep, "rps_main": round(b), "rps_session": round(a), "ratio": round(a / b, 3)})
+    return out
 
 
 def write(name, rows):
@@ -76,6 +94,10 @@ if __name__ == "__main__":
     steady = {r["impl"]: r["rps_median"] for r in throughput() if r["endpoint"] == "json"}
     write("coldstart.csv", [{"impl": r["impl"], "label": IMPLS[r["impl"]][1], "elapsed_s": r["window"] * r["window_s"], "rps": round(r["rps"]),
                              "pct_of_steady": round(r["rps"] / steady[r["impl"]] * 100, 1)} for r in load("coldstart")])
+    write("controls.csv", controls())
+    for name in sorted({r["session"] for r in controls()}):
+        x = [r["ratio"] for r in controls() if r["session"] == name]
+        print(f"追加測定 {name}: 基準の実装は本測定の {st.median(x):.2f} 倍 (範囲 {min(x):.2f}〜{max(x):.2f})")
     speed = sorted(r["machine_speed"] for p in ("throughput", "latency") for r in load(p))
     print(f"マシンの速さの揺れ: 中央値を1として {speed[0] / st.median(speed):.2f}〜{speed[-1] / st.median(speed):.2f}")
     print("エラーのあった測定:", [r for r in throughput() if r["errors"]] or "なし")

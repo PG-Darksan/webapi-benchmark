@@ -41,12 +41,15 @@ if _RUBY_BIN.exists():
     ENV["PATH"] = f"{_RUBY_BIN}:{ENV['PATH']}"
 _BUNDLE = ["bundle", "exec", "puma", "-C", "puma.rb"]
 _G = str(SERVERS / "go/bin") + "/"
+_D = str(SERVERS / "dart/build") + "/"
 _R = str(SERVERS / "rust/target/release") + "/"
 
 # key: (言語, 表示名, 種別, 起動方法)   種別 raw=標準機能のみ・薄い層 / fw=フレームワーク
 IMPLS = {
     "rust-axum": ("Rust", "Rust / axum", "fw", _one("rust", _R + "axum")),
     "rust-actix": ("Rust", "Rust / Actix Web", "fw", _one("rust", _R + "actix")),
+    "dart-http": ("Dart", "Dart / dart:io", "raw", _one("dart", _D + "http")),
+    "dart-shelf": ("Dart", "Dart / Shelf", "fw", _one("dart", _D + "shelf")),
     "go-nethttp": ("Go", "Go / net/http", "raw", _one("go", _G + "nethttp")),
     "go-gin": ("Go", "Go / Gin", "fw", _one("go", _G + "gin")),
     "java-httpserver": ("Java", "Java / JDK HttpServer", "raw", _one("java-httpserver", *JAVA, "-Dsun.net.httpserver.nodelay=true", "-jar", "target/app.jar")),
